@@ -1,11 +1,13 @@
-import { supabase } from './supabase';
+import { supabase } from "./supabase";
 import type { Habit } from "../types/habit";
 
 const API_URL = "https://habit-tracker-app-z4x7.onrender.com/api";
 
 // Хелпер для получения заголовков авторизации
 async function getAuthHeaders(): Promise<Record<string, string>> {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
   if (!session?.access_token) {
     console.warn("Токен не найден. Пользователь не авторизован?");
@@ -13,7 +15,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   }
 
   return {
-    'Authorization': `Bearer ${session.access_token}`,
+    Authorization: `Bearer ${session.access_token}`,
   };
 }
 
@@ -21,7 +23,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
 export async function fetchHabits() {
   const authHeaders = await getAuthHeaders();
   const response = await fetch(`${API_URL}/habits`, {
-    headers: { ...authHeaders }
+    headers: { ...authHeaders },
   });
   if (!response.ok) throw new Error("Ошибка при загрузке привычек");
   return response.json();
@@ -38,7 +40,7 @@ export async function createHabit(data: {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders
+      ...authHeaders,
     },
     body: JSON.stringify(data),
   });
@@ -51,7 +53,7 @@ export async function deleteHabit(id: string) {
   const authHeaders = await getAuthHeaders();
   const response = await fetch(`${API_URL}/habits/${id}`, {
     method: "DELETE",
-    headers: { ...authHeaders }
+    headers: { ...authHeaders },
   });
   if (!response.ok) throw new Error("Ошибка при удалении привычки");
   return response.json();
@@ -64,7 +66,7 @@ export async function updateHabit(id: string, data: any) {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders
+      ...authHeaders,
     },
     body: JSON.stringify(data),
   });
@@ -79,10 +81,20 @@ export async function importHabitsApi(habits: Habit[]) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders
+      ...authHeaders,
     },
     body: JSON.stringify(habits),
   });
   if (!response.ok) throw new Error("Ошибка при импорте привычек на сервер");
+  return response.json();
+}
+// Удалить аккаунт
+export async function deleteUserAccount() {
+  const authHeaders = await getAuthHeaders();
+  const response = await fetch(`${API_URL}/user`, {
+    method: "DELETE",
+    headers: { ...authHeaders },
+  });
+  if (!response.ok) throw new Error("Ошибка при удалении аккаунта");
   return response.json();
 }

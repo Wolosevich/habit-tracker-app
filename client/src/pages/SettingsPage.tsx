@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from '../lib/supabase';
+import { supabase } from "../lib/supabase";
+import { deleteUserAccount } from "../lib/api";
 import {
   Container,
   Group,
@@ -10,6 +11,7 @@ import {
   Text,
   Paper,
   Divider,
+  Modal,
   SegmentedControl,
   useMantineColorScheme,
   Switch,
@@ -21,7 +23,8 @@ import {
   IconClock,
   IconDownload,
   IconUpload,
-  IconLogout
+  IconLogout,
+  IconTrash,
 } from "@tabler/icons-react";
 import { TimeInput } from "@mantine/dates";
 import { notifications } from "@mantine/notifications";
@@ -44,6 +47,8 @@ export function SettingsPage() {
 
   const { habits, importHabits } = useHabitsContext();
   const [email, setEmail] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -166,22 +171,23 @@ export function SettingsPage() {
       </Group>
 
       <Stack gap="lg">
-
         {/* Блок: Аккаунт */}
         <Paper withBorder p="md" radius="md">
-          <Text fw={500} mb="sm">{t('account')}</Text>
+          <Text fw={500} mb="sm">
+            {t("account")}
+          </Text>
           <Group justify="space-between" wrap="nowrap" align="center">
             <Text
               size="sm"
               fw={500}
               style={{
-                textOverflow: 'ellipsis',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                flex: 1
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+                whiteSpace: "nowrap",
+                flex: 1,
               }}
             >
-              {email || '...'}
+              {email || "..."}
             </Text>
             <Button
               variant="light"
@@ -189,7 +195,7 @@ export function SettingsPage() {
               leftSection={<IconLogout size={16} />}
               onClick={() => supabase.auth.signOut()}
             >
-              {t('logout')}
+              {t("logout")}
             </Button>
           </Group>
         </Paper>
@@ -287,13 +293,83 @@ export function SettingsPage() {
             onChange={handleImport}
           />
         </Paper>
-
+        {/* Блок: Опасная зона */}
+        <Paper
+          withBorder
+          p="md"
+          radius="md"
+          style={{ borderColor: "var(--mantine-color-red-2)" }}
+        >
+          <Text fw={500} c="red" mb="sm">
+            {t("dangerZone")}
+          </Text>
+          <Group justify="space-between" align="center">
+            <Text size="sm" c="dimmed" style={{ flex: 1, paddingRight: 10 }}>
+              {t("dangerZoneDesc")}
+            </Text>
+            <Button
+              variant="outline"
+              color="red"
+              leftSection={<IconTrash size={16} />}
+              onClick={() => setDeleteModalOpen(true)}
+            >
+              {t("deleteAccount")}
+            </Button>
+          </Group>
+        </Paper>
         <Divider />
 
         <Text size="xs" c="dimmed" ta="center">
           v0.1.0
         </Text>
       </Stack>
+      {/* Модалка подтверждения удаления */}
+      <Modal
+        opened={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        title={t("deleteAccount")}
+        size="md"
+        centered
+      >
+        <Text mb="lg">{t("deleteAccountConfirm")}</Text>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={() => setDeleteModalOpen(false)}>
+            {t("cancel")}
+          </Button>
+          <Button
+            color="red"
+            loading={isDeleting}
+            onClick={async () => {
+              setIsDeleting(true);
+              try {
+                // 1. Удаляем на бэкенде
+                await deleteUserAccount();
+
+                // 2. Очищаем локальные данные (время уведомлений, онбординг)
+                localStorage.clear();
+
+                // 3. Выходим из аккаунта (сработает AuthScreen)
+                await supabase.auth.signOut();
+
+                notifications.show({
+                  title: t("success"),
+                  message: t("accountDeleted"),
+                  color: "green",
+                });
+              } catch (err) {
+                notifications.show({
+                  title: t("error"),
+                  message: (err as Error).message,
+                  color: "red",
+                });
+                setIsDeleting(false);
+              }
+            }}
+          >
+            {t("delete")}
+          </Button>
+        </Group>
+      </Modal>
     </Container>
   );
 }
