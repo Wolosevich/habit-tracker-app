@@ -74,6 +74,7 @@
   "accountDeleted": "Account successfully deleted",
   "settingsPlaceholder": "Theme, language and notification settings coming soon.",
   "appearance": "Appearance",
+  "invalidCredentials": "Invalid email or password",
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeAuto": "System",

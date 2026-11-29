@@ -78,6 +78,7 @@
   "language": "Язык",
   "notifications": "Уведомления",
   "onbSkip": "Пропустить",
+  "invalidCredentials": "Неверный email или пароль",
   "onbNext": "Далее",
   "onbStart": "Начать",
   "onb1Title": "Ставьте цели",

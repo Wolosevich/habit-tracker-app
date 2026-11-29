@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { HabitsProvider, useHabitsContext } from "./context/HabitsContext";
+import { App as CapApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 import {
   BrowserRouter,
   Routes,
@@ -124,7 +126,26 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    // Проверяем, запущено ли приложение на телефоне (Android/iOS), а не в браузере
+    if (!Capacitor.isNativePlatform()) return;
 
+    const backButtonHandler = CapApp.addListener("backButton", () => {
+      const currentPath = window.location.pathname;
+
+      // Если мы на главном экране или на экране входа — выходим из приложения
+      if (currentPath === "/" || currentPath === "/index.html") {
+        CapApp.exitApp();
+      } else {
+        // Если мы в настройках или статистике — возвращаемся назад
+        window.history.back();
+      }
+    });
+
+    return () => {
+      backButtonHandler.then((handler) => handler.remove());
+    };
+  }, []);
   useEffect(() => {
     if (session?.user?.id) {
       const seen =

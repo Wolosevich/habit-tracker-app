@@ -43,12 +43,12 @@ export function AuthScreen() {
     } catch (err: any) {
       let errorMessage = err.message || "Что-то пошло не так";
 
-      // Переводим частые ошибки Supabase
-      if (err.message === "Invalid login credentials") {
+      // Делаем проверку более мягкой (includes вместо ===)
+      if (err.message?.includes("Invalid login credentials")) {
         errorMessage = t("invalidCredentials");
-      } else if (err.message === "User already registered") {
+      } else if (err.message?.includes("User already registered")) {
         errorMessage = t("userAlreadyRegistered");
-      } else if (err.message.includes("Password should be at least")) {
+      } else if (err.message?.includes("Password should be at least")) {
         errorMessage = t("passwordTooShort");
       }
 
@@ -58,10 +58,9 @@ export function AuthScreen() {
         color: "red",
       });
     } finally {
-      setLoading(false); // 👈 Обязательно разблокируем кнопку после завершения
+      setLoading(false);
     }
-  }; // 👈 ВОТ ЭТА СКОБКА БЫЛА ПОТЕРЯНА! Теперь handleAuth закрыт.
-
+  };
   return (
     <Container size="xs" my={80}>
       <Center>
