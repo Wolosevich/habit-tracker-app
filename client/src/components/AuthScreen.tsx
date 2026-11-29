@@ -53,86 +53,87 @@ export function AuthScreen() {
       }
 
       notifications.show({
-        title: t("authError"), // или t('error'), как у тебя было
+        title: t("authError"),
         message: errorMessage,
         color: "red",
       });
     } finally {
+      setLoading(false); // 👈 Обязательно разблокируем кнопку после завершения
     }
+  }; // 👈 ВОТ ЭТА СКОБКА БЫЛА ПОТЕРЯНА! Теперь handleAuth закрыт.
 
-    return (
-      <Container size="xs" my={80}>
-        <Center>
-          <Paper withBorder shadow="md" p="xl" radius="md" w="100%">
-            <Title order={2} ta="center" mb="xs">
-              {t("authTitle")}
-            </Title>
-            <Text c="dimmed" size="sm" ta="center" mb="lg">
-              {t("authSubtitle")}
-            </Text>
+  return (
+    <Container size="xs" my={80}>
+      <Center>
+        <Paper withBorder shadow="md" p="xl" radius="md" w="100%">
+          <Title order={2} ta="center" mb="xs">
+            {t("authTitle")}
+          </Title>
+          <Text c="dimmed" size="sm" ta="center" mb="lg">
+            {t("authSubtitle")}
+          </Text>
 
-            <Tabs defaultValue="login">
-              <Tabs.List grow mb="md">
-                <Tabs.Tab value="login">{t("loginTab")}</Tabs.Tab>
-                <Tabs.Tab value="register">{t("registerTab")}</Tabs.Tab>
-              </Tabs.List>
+          <Tabs defaultValue="login">
+            <Tabs.List grow mb="md">
+              <Tabs.Tab value="login">{t("loginTab")}</Tabs.Tab>
+              <Tabs.Tab value="register">{t("registerTab")}</Tabs.Tab>
+            </Tabs.List>
 
-              <Tabs.Panel value="login">
-                <Stack>
-                  <TextInput
-                    label={t("emailLabel")}
-                    placeholder="your@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.currentTarget.value)}
-                    required
-                  />
-                  <PasswordInput
-                    label={t("passwordLabel")}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.currentTarget.value)}
-                    required
-                  />
-                  <Button
-                    fullWidth
-                    onClick={() => handleAuth("login")}
-                    loading={loading}
-                  >
-                    {t("loginBtn")}
-                  </Button>
-                </Stack>
-              </Tabs.Panel>
+            <Tabs.Panel value="login">
+              <Stack>
+                <TextInput
+                  label={t("emailLabel")}
+                  placeholder="your@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.currentTarget.value)}
+                  required
+                />
+                <PasswordInput
+                  label={t("passwordLabel")}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.currentTarget.value)}
+                  required
+                />
+                <Button
+                  fullWidth
+                  onClick={() => handleAuth("login")}
+                  loading={loading}
+                >
+                  {t("loginBtn")}
+                </Button>
+              </Stack>
+            </Tabs.Panel>
 
-              <Tabs.Panel value="register">
-                <Stack>
-                  <TextInput
-                    label={t("emailLabel")}
-                    placeholder="your@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.currentTarget.value)}
-                    required
-                  />
-                  <PasswordInput
-                    label={t("passwordLabel")}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.currentTarget.value)}
-                    required
-                  />
-                  <Button
-                    fullWidth
-                    onClick={() => handleAuth("register")}
-                    loading={loading}
-                    color="teal"
-                  >
-                    {t("registerBtn")}
-                  </Button>
-                </Stack>
-              </Tabs.Panel>
-            </Tabs>
-          </Paper>
-        </Center>
-      </Container>
-    );
-  };
+            <Tabs.Panel value="register">
+              <Stack>
+                <TextInput
+                  label={t("emailLabel")}
+                  placeholder="your@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.currentTarget.value)}
+                  required
+                />
+                <PasswordInput
+                  label={t("passwordLabel")}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.currentTarget.value)}
+                  required
+                />
+                <Button
+                  fullWidth
+                  onClick={() => handleAuth("register")}
+                  loading={loading}
+                  color="teal"
+                >
+                  {t("registerBtn")}
+                </Button>
+              </Stack>
+            </Tabs.Panel>
+          </Tabs>
+        </Paper>
+      </Center>
+    </Container>
+  );
 }
