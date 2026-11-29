@@ -1,12 +1,18 @@
 import { useState, useEffect } from "react";
 import { HabitsProvider, useHabitsContext } from "./context/HabitsContext";
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from 'framer-motion';
-import { PageTransition } from './components/PageTransition';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { PageTransition } from "./components/PageTransition";
 import { SettingsPage } from "./pages/SettingsPage";
-import { StatsPage } from './pages/StatsPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { BottomNav } from './components/BottomNav';
+import { StatsPage } from "./pages/StatsPage";
+import { OnboardingPage } from "./pages/OnboardingPage";
+import { BottomNav } from "./components/BottomNav";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { AuthScreen } from "./components/AuthScreen";
@@ -34,7 +40,7 @@ import {
   IconSun,
   IconMoon,
   IconSettings,
-  IconChartPie
+  IconChartPie,
 } from "@tabler/icons-react";
 import { useTranslation, Trans } from "react-i18next";
 import "@mantine/dates/styles.css";
@@ -69,9 +75,30 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><AppContent /></PageTransition>} />
-        <Route path="/stats" element={<PageTransition><StatsPage /></PageTransition>} />
-        <Route path="/settings" element={<PageTransition><SettingsPage /></PageTransition>} />
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <AppContent />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/stats"
+          element={
+            <PageTransition>
+              <StatsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <PageTransition>
+              <SettingsPage />
+            </PageTransition>
+          }
+        />
       </Routes>
     </AnimatePresence>
   );
@@ -100,7 +127,8 @@ export default function App() {
 
   useEffect(() => {
     if (session?.user?.id) {
-      const seen = localStorage.getItem(`hasSeenOnboarding_${session.user.id}`) === 'true';
+      const seen =
+        localStorage.getItem(`hasSeenOnboarding_${session.user.id}`) === "true";
       setHasSeenOnboarding(seen);
     } else {
       setHasSeenOnboarding(false);
@@ -112,14 +140,19 @@ export default function App() {
       <Notifications position="top-right" />
       <BrowserRouter>
         {isLoading ? (
-          <Center h="100vh"><Loader /></Center>
+          <Center h="100vh">
+            <Loader />
+          </Center>
         ) : !session ? (
           <AuthScreen />
         ) : !hasSeenOnboarding ? (
           <OnboardingPage
             onComplete={() => {
               if (session?.user?.id) {
-                localStorage.setItem(`hasSeenOnboarding_${session.user.id}`, 'true');
+                localStorage.setItem(
+                  `hasSeenOnboarding_${session.user.id}`,
+                  "true",
+                );
               }
               setHasSeenOnboarding(true);
             }}
@@ -226,17 +259,17 @@ function AppContent() {
           </Text>
         </div>
 
-        <Group gap="xs">
+        <Group gap="xs" visibleFrom="sm">
           <LanguageToggle />
           <ThemeToggle />
 
-          <Tooltip label={t('statistics')}>
+          <Tooltip label={t("statistics")}>
             <ActionIcon
               variant="light"
               color="blue"
               size="lg"
-              aria-label={t('statistics')}
-              onClick={() => navigate('/stats')}
+              aria-label={t("statistics")}
+              onClick={() => navigate("/stats")}
               visibleFrom="sm"
             >
               <IconChartPie size={20} />
@@ -255,8 +288,6 @@ function AppContent() {
               <IconSettings size={20} />
             </ActionIcon>
           </Tooltip>
-
-
         </Group>
       </Group>
 
@@ -265,8 +296,6 @@ function AppContent() {
       </Paper>
 
       <Divider my="xl" />
-
-
 
       <Stack>
         {loading ? (
