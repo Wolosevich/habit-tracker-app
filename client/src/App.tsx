@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { HabitsProvider, useHabitsContext } from "./context/HabitsContext";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import {
   BrowserRouter,
   Routes,
@@ -106,6 +107,33 @@ function AnimatedRoutes() {
   );
 }
 
+function StatusBarManager() {
+  const computedColorScheme = useComputedColorScheme("light");
+
+  useEffect(() => {
+    // Работаем только на нативном устройстве
+    if (!Capacitor.isNativePlatform()) return;
+
+    const updateStatusBar = async () => {
+      // Отключаем наезд контента на статус-бар
+      await StatusBar.setOverlaysWebView({ overlay: false });
+
+      if (computedColorScheme === "dark") {
+        // Белые иконки для темной темы
+        await StatusBar.setStyle({ style: Style.Dark });
+        await StatusBar.setBackgroundColor({ color: "#17212b" }); // Наш темный фон
+      } else {
+        // Черные иконки для светлой темы
+        await StatusBar.setStyle({ style: Style.Light });
+        await StatusBar.setBackgroundColor({ color: "#ffffff" }); // Наш светлый фон
+      }
+    };
+
+    updateStatusBar();
+  }, [computedColorScheme]);
+
+  return null; // Этот компонент ничего не рисует, он только управляет нативным API
+}
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,6 +186,7 @@ export default function App() {
 
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto">
+      <StatusBarManager />
       <Notifications position="top-right" />
       <BrowserRouter>
         {isLoading ? (
